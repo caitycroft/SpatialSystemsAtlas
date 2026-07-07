@@ -16,6 +16,47 @@ export const everon: SystemMap = {
     "How do Everon's realms, characters, and forces connect into one navigable mythos?",
   description:
     "The transmedia spine of Everon: the realms you can enter, the characters who move through them, the forces that bend the world, and the themes each song carries.",
+  // Mythos walkthrough — protagonist → wound → antagonist → stakes →
+  // canon → cross the threshold into the realm itself.
+  tour: [
+    {
+      title: "The one who crosses",
+      narration:
+        "Every atlas needs a traveler. The Wayfarer is the player's anchor — the one who enters every realm, carries the memory arc, and stitches the severed map back together.",
+      nodeId: "ch-wayfarer",
+    },
+    {
+      title: "The wound in the world",
+      narration:
+        "The Severance split the realms — it's the fracture the whole story exists to heal. Watch how it radiates outward: it fractures Belonging, and the Hollow Choir feeds on the break.",
+      nodeId: "fo-severance",
+    },
+    {
+      title: "What feeds on forgetting",
+      narration:
+        "The Hollow Choir — an antagonist chorus that spreads the Severance and silences the Threads. They haunt the broken bridge the Wayfarer must eventually cross.",
+      nodeId: "ch-choir",
+    },
+    {
+      title: "The stakes, measured",
+      narration:
+        "Themes are Everon's metrics. Memory sits at 0.35 resonance of a full 1.0 — the share of the world the Wayfarer has recovered. Every realm healed moves these dials.",
+      nodeId: "th-memory",
+    },
+    {
+      title: "Where the canon lives",
+      narration:
+        "Album I scores the journey — each track is a realm's soundtrack. The map isn't fan fiction; every node traces back to canon: the songs and the Cartographer's field notes.",
+      nodeId: "cn-album1",
+    },
+    {
+      title: "Cross the Threshold",
+      narration:
+        "This is the promise of the storyworld atlas: the map is not the territory. The Threshold is a place. Step through the luminous gate and stand in the opening realm.",
+      nodeId: "world-threshold",
+      enterWorld: true,
+    },
+  ],
   lexicon: {
     world: { label: "Realm", glyph: "◉" },
     site: { label: "Locus", glyph: "▢" },
