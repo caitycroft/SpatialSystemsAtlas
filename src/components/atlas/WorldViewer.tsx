@@ -1,4 +1,4 @@
-import React, { Suspense, useMemo } from "react";
+import React, { Suspense, useCallback, useMemo, useState } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
 import { CameraControls } from "@react-three/drei";
 
@@ -6,10 +6,16 @@ import { SplatMesh } from "../spark/SplatMesh";
 import { SparkRenderer } from "../spark/SparkRenderer";
 import type { AtlasNode } from "../../types/atlas";
 
-const SplatScene: React.FC<{ url: string }> = ({ url }) => {
+const SplatScene: React.FC<{ url: string; onLoaded: () => void }> = ({
+  url,
+  onLoaded,
+}) => {
   const renderer = useThree((state) => state.gl);
   const sparkRendererArgs = useMemo(() => ({ renderer }), [renderer]);
-  const splatMeshArgs = useMemo(() => ({ url }) as const, [url]);
+  const splatMeshArgs = useMemo(
+    () => ({ url, onLoad: onLoaded }) as const,
+    [url, onLoaded],
+  );
 
   return (
     <>
@@ -26,9 +32,13 @@ const SplatScene: React.FC<{ url: string }> = ({ url }) => {
 interface Props {
   node: AtlasNode;
   onExit: () => void;
+  hideCard?: boolean; // suppress the info card when tour narration covers it
 }
 
-export const WorldViewer: React.FC<Props> = ({ node, onExit }) => {
+export const WorldViewer: React.FC<Props> = ({ node, onExit, hideCard }) => {
+  const [loaded, setLoaded] = useState(false);
+  const handleLoaded = useCallback(() => setLoaded(true), []);
+
   return (
     <div
       style={{
@@ -58,9 +68,40 @@ export const WorldViewer: React.FC<Props> = ({ node, onExit }) => {
         onCreated={({ gl }) => gl.setClearColor("#e7eaf4", 1)}
       >
         <Suspense fallback={null}>
-          {node.splatUrl && <SplatScene url={node.splatUrl} />}
+          {node.splatUrl && (
+            <SplatScene url={node.splatUrl} onLoaded={handleLoaded} />
+          )}
         </Suspense>
       </Canvas>
+
+      {/* Splat fetch/decode feedback — without it the canvas sits blank. */}
+      {!loaded && (
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            zIndex: 4,
+            pointerEvents: "none",
+          }}
+        >
+          <div
+            className="cc-glass cc-label"
+            style={{
+              borderRadius: 999,
+              padding: "12px 24px",
+              fontSize: 10,
+              color: "#5b5f72",
+              animation: "world-pulse 1.6s ease-in-out infinite",
+            }}
+          >
+            ✦ Materializing world…
+          </div>
+          <style>{`@keyframes world-pulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }`}</style>
+        </div>
+      )}
 
       <button
         onClick={onExit}
@@ -83,6 +124,7 @@ export const WorldViewer: React.FC<Props> = ({ node, onExit }) => {
         ← Back to atlas
       </button>
 
+      {!hideCard && (
       <div
         className="cc-glass cc-fade-in"
         style={{
@@ -108,6 +150,7 @@ export const WorldViewer: React.FC<Props> = ({ node, onExit }) => {
           </div>
         )}
       </div>
+      )}
     </div>
   );
 };

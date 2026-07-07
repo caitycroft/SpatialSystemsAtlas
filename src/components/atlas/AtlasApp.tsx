@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   type AtlasNode,
   type NodeType,
@@ -10,6 +10,7 @@ import { SYSTEMS, getSystem } from "../../data/systems";
 import { AtlasScene } from "./AtlasScene";
 import { Inspector } from "./Inspector";
 import { WorldViewer } from "./WorldViewer";
+import { TourLauncher, TourPanel } from "./GuidedTour";
 
 const SystemSwitcher: React.FC<{
   activeId: string;
@@ -208,11 +209,45 @@ export const AtlasApp: React.FC = () => {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [hiddenTypes, setHiddenTypes] = useState<Set<NodeType>>(new Set());
   const [worldNode, setWorldNode] = useState<AtlasNode | null>(null);
+  const [tourIndex, setTourIndex] = useState(-1); // -1 = tour idle
 
   const selectedNode = useMemo(
     () => map.nodes.find((n) => n.id === selectedId) ?? null,
     [map.nodes, selectedId],
   );
+
+  // Apply a tour beat: focus its node (camera eases + inspector opens) and,
+  // if the beat enters a world, fly in.
+  const applyTourStep = (i: number) => {
+    const step = map.tour?.[i];
+    if (!step) return;
+    setSelectedId(step.nodeId ?? null);
+    const node = step.nodeId ? map.nodes.find((n) => n.id === step.nodeId) : null;
+    setWorldNode(step.enterWorld && node ? node : null);
+  };
+
+  const startTour = () => {
+    setTourIndex(0);
+    applyTourStep(0);
+  };
+  const exitTour = () => {
+    setTourIndex(-1);
+    setWorldNode(null);
+    setSelectedId(null);
+  };
+  const tourNext = () => {
+    if (!map.tour) return;
+    if (tourIndex >= map.tour.length - 1) return exitTour();
+    const next = tourIndex + 1;
+    setTourIndex(next);
+    applyTourStep(next);
+  };
+  const tourBack = () => {
+    if (tourIndex <= 0) return;
+    const prev = tourIndex - 1;
+    setTourIndex(prev);
+    applyTourStep(prev);
+  };
 
   const switchSystem = (id: string) => {
     if (id === systemId) return;
@@ -220,6 +255,7 @@ export const AtlasApp: React.FC = () => {
     setSelectedId(null);
     setWorldNode(null);
     setHiddenTypes(new Set());
+    setTourIndex(-1);
   };
 
   const toggleType = (t: NodeType) =>
@@ -228,6 +264,30 @@ export const AtlasApp: React.FC = () => {
       next.has(t) ? next.delete(t) : next.add(t);
       return next;
     });
+
+  // Presenter keys: ←/→ step the tour, Esc peels back one layer
+  // (world → tour → inspector). Re-bound each render so handlers stay fresh.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        if (worldNode) setWorldNode(null);
+        else if (tourIndex >= 0) exitTour();
+        else setSelectedId(null);
+        return;
+      }
+      if (tourIndex >= 0) {
+        if (e.key === "ArrowRight") {
+          e.preventDefault();
+          tourNext();
+        } else if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          tourBack();
+        }
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
 
   return (
     <div style={{ position: "fixed", inset: 0, overflow: "hidden" }}>
@@ -247,7 +307,7 @@ export const AtlasApp: React.FC = () => {
 
           <Header map={map} activeId={systemId} onSwitch={switchSystem} />
           <StrataPanel map={map} hiddenTypes={hiddenTypes} onToggleType={toggleType} />
-          <Hint />
+          {tourIndex < 0 && <Hint />}
 
           <Inspector
             node={selectedNode}
@@ -256,10 +316,31 @@ export const AtlasApp: React.FC = () => {
             onEnterWorld={setWorldNode}
             onClose={() => setSelectedId(null)}
           />
+
+          {/* Guided tour launcher (shown when the tour is idle) */}
+          {map.tour && tourIndex < 0 && <TourLauncher onStart={startTour} />}
         </>
       )}
 
-      {worldNode && <WorldViewer node={worldNode} onExit={() => setWorldNode(null)} />}
+      {worldNode && (
+        <WorldViewer
+          node={worldNode}
+          onExit={() => setWorldNode(null)}
+          hideCard={tourIndex >= 0}
+        />
+      )}
+
+      {/* The tour stepper lives outside the atlas layer so narration and
+          controls stay on screen while immersed in a world. */}
+      {map.tour && tourIndex >= 0 && (
+        <TourPanel
+          steps={map.tour}
+          index={tourIndex}
+          onNext={tourNext}
+          onBack={tourBack}
+          onExit={exitTour}
+        />
+      )}
     </div>
   );
 };

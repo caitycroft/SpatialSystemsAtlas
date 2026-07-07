@@ -17,6 +17,47 @@ export const crePortfolio: SystemMap = {
     "Where is the portfolio's risk and upside concentrated across the West Coast assets?",
   description:
     "Three flagship assets, the strategies in play, the performance we underwrite to, and the counterparties whose incentives shape every outcome.",
+  // Investment-committee walkthrough — keystone asset → tripwire →
+  // levers → the clock → walk the asset itself.
+  tour: [
+    {
+      title: "The keystone asset",
+      narration:
+        "100 Market Street, 420,000 square feet of Class-A office. The whole portfolio's risk story concentrates here: its anchor tenant, its loan, its lease-up all key off this tower.",
+      nodeId: "pr-100market",
+    },
+    {
+      title: "The tripwire",
+      narration:
+        "Debt service coverage sits at 1.18× — below the lender's 1.25× covenant. Trending down. Every strategy on this map is, one way or another, an attempt to move this number.",
+      nodeId: "m-dscr",
+    },
+    {
+      title: "Who holds the leash",
+      narration:
+        "The senior lender. Below covenant, distributions gate and the refinance conversation gets harder. Their incentives — stable occupancy, refi certainty — now shape ours.",
+      nodeId: "cp-lender",
+    },
+    {
+      title: "The lever: fill the space",
+      narration:
+        "Lease-up push: two months free on five-year terms, $85 TI. Occupancy is 84% against a 92% target — follow the arrows from here to occupancy, NOI, and coverage.",
+      nodeId: "st-leaseup",
+    },
+    {
+      title: "The clock",
+      narration:
+        "The bridge loan matures Q3 2027. Everything — lease-up, capex, NOI recovery — has to land before the refinance window closes. The map makes the sequencing visible.",
+      nodeId: "st-refi",
+    },
+    {
+      title: "Walk the asset",
+      narration:
+        "The pitch deck says 'repositioned sky lobby.' Instead of a rendering, step into the captured space itself and judge what $12.4M of capex actually bought.",
+      nodeId: "world-skylobby",
+      enterWorld: true,
+    },
+  ],
   lexicon: {
     site: { label: "Property", glyph: "▢" },
     policy: { label: "Strategy lever", glyph: "✦" },

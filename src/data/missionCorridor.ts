@@ -17,6 +17,53 @@ export const missionCorridor: SystemMap = {
     "How does adding mid-rise housing along the Mission St corridor (16th–24th) affect transit load, retail mix, and displacement risk?",
   description:
     "A scoped systems map of one San Francisco corridor: the stakeholders, the sites in play, the policy levers, the outcomes we measure, and where the data comes from.",
+  // Scripted walkthrough for a live demo — question → stake → lever →
+  // breakpoint → mitigation → step into the place itself.
+  tour: [
+    {
+      title: "The question",
+      narration:
+        "Mission Street, 16th to 24th. One corridor, one question: if we add mid-rise housing here, what happens to transit, to the local retail mix, and to the people already living here?",
+      nodeId: "site-corridor",
+    },
+    {
+      title: "Who has a stake",
+      narration:
+        "Start with the people. ~6,200 long-term renter households, most rent-controlled. What they want is simple: to not be forced out. Every other node is weighed against that.",
+      nodeId: "sh-residents",
+    },
+    {
+      title: "The lever we can pull",
+      narration:
+        "The proposal: allow 5–8 story housing on ~40 low-rise parcels. This is the intervention. Pull it, and the whole system reacts — follow the arrows.",
+      nodeId: "pol-upzone",
+    },
+    {
+      title: "What it produces",
+      narration:
+        "Upzoning delivers homes — supply goes up. But supply doesn't move in isolation; it pushes on rent, on transit load, on the street economy.",
+      nodeId: "m-units",
+    },
+    {
+      title: "Where it breaks",
+      narration:
+        "Here's the failure point. Displacement risk sits at 0.62, well past the 0.4 target. Rising rents push existing renters out — the exact harm the residents feared.",
+      nodeId: "m-displacement",
+    },
+    {
+      title: "A trade-off, made visible",
+      narration:
+        "Inclusionary zoning requires below-market units, buffering displacement. This is the Atlas's whole point: see the trade-off across stakeholders before you commit, not after.",
+      nodeId: "pol-inclusionary",
+    },
+    {
+      title: "Step into the place",
+      narration:
+        "Numbers abstract the street. Before you decide, stand in it — fly into 24th & Mission and see the corner the data is actually about.",
+      nodeId: "world-24th-plaza",
+      enterWorld: true,
+    },
+  ],
   nodes: [
     // ── Policy levers (top band) ──────────────────────────────────────────
     {

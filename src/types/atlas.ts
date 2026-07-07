@@ -66,6 +66,14 @@ export type Lexicon = Partial<
   Record<NodeType, Partial<{ label: string; glyph: string }>>
 >;
 
+// One beat of a guided, presenter-friendly walkthrough of a system.
+export interface TourStep {
+  title: string; // short caption headline
+  narration: string; // what the presenter says / the audience reads
+  nodeId?: string; // node to focus + inspect (camera eases to it); omit = overview
+  enterWorld?: boolean; // if the focused node is a world, fly into it on this beat
+}
+
 export interface SystemMap {
   id: string;
   name: string;
@@ -73,6 +81,7 @@ export interface SystemMap {
   question: string; // the single question this map exists to answer
   description: string;
   lexicon?: Lexicon; // optional per-system relabeling of node types
+  tour?: TourStep[]; // optional scripted walkthrough for live demos
   nodes: AtlasNode[];
   edges: AtlasEdge[];
 }
